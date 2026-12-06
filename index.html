@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cheers to 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07061a;--gold:#f3d28b;--ink:#f4efe6;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hidden;font-family:'Cormorant Garamond',Georgia,serif}
+canvas{display:block;position:fixed;inset:0}
+.eb{font:600 11px/1 system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#cdbf9f;opacity:.85}
+h1{font-weight:500;font-size:clamp(26px,6vw,46px);margin:8px 0 4px;line-height:1.1}
+h1 i{color:var(--gold)}.sb{font-size:16px;opacity:.75;margin:0}
+#hd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:0;right:0;text-align:center;pointer-events:none;transition:opacity .5s;padding:0 12px}
+#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:rgba(7,6,26,.55);backdrop-filter:blur(3px);transition:opacity .8s}
+input{width:min(80vw,300px);padding:12px 14px;border-radius:10px;border:1px solid #5b5380;background:rgba(255,255,255,.07);color:var(--ink);font:500 18px 'Cormorant Garamond',Georgia,serif;text-align:center}
+button{padding:13px 26px;border:0;border-radius:999px;background:linear-gradient(#f7dc9c,#e0b862);color:#2b1d08;font:600 19px 'Cormorant Garamond',Georgia,serif;cursor:pointer}
+#lt{position:fixed;left:50%;top:50%;width:min(88vw,440px);box-sizing:border-box;transform:translate(-50%,-46%) scale(.9);background:#f6efe2;color:#3b2a20;padding:26px 24px;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .9s,transform .9s;font-size:clamp(17px,4.6vw,21px);line-height:1.4}
+#lt.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#lt .sl{text-align:center;color:#b88a2e;font-size:22px;margin-bottom:6px}
+#tx{white-space:pre-wrap;min-height:11em;font-style:italic}
+#fin{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);text-align:center;opacity:0;pointer-events:none;transition:opacity 1s}
+#fin.show{opacity:1;pointer-events:auto}
+#fin h2{font-weight:600;font-size:clamp(24px,6vw,38px);margin:0 0 10px;color:var(--gold);text-shadow:0 0 18px rgba(243,210,139,.6)}
+</style></head><body>
+<div id="hd"><div class="eb" id="e1"></div><h1 id="h1"></h1><p class="sb" id="s1"></p></div>
+<div id="lt"><div class="sl">✦</div><div id="tx"></div></div>
+<div id="fin"><h2 id="ch"></h2><button id="rp">Watch again</button></div>
+<div id="ov"><div class="eb">A new year surprise</div><h1>Made a little <i>surprise</i> for you</h1><p class="sb">a gift to open on New Year’s Eve</p>
+<input id="nm" placeholder="Their name" maxlength="20"><input id="fr" placeholder="From (your name)" maxlength="20" value="Sumon"><button id="go">Open the surprise ✦</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),F="'Cormorant Garamond',Georgia,serif";
+let NAME='Friend',FROM='';
+try{const h=decodeURIComponent(location.hash.slice(1)).replace(/-/g,' ');if(h)$('nm').value=h}catch(e){}
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x07061a);S.fog=new THREE.FogExp2(0x0a0824,.011);
+const C=new THREE.PerspectiveCamera(60,1,.1,300);let P_=false;
+function rs(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;P_=C.aspect<1;C.fov=P_?72:55;C.updateProjectionMatrix()}addEventListener('resize',rs);rs();
+function tex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return new THREE.CanvasTexture(c)}
+function wrap(g,t,x,y,mw,lh){let l='';for(const w of t.split(' ')){const s=l+w+' ';if(g.measureText(s).width>mw&&l){g.fillText(l.trim(),x,y);y+=lh;l=w+' '}else l=s}g.fillText(l.trim(),x,y)}
+const glow=tex(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.3,'rgba(255,255,255,.5)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
+// city
+const wt=tex(64,128,(g,w,h)=>{g.fillStyle='#0d0b26';g.fillRect(0,0,w,h);for(let y=4;y<h;y+=8)for(let x=4;x<w;x+=8)if(Math.random()<.35){g.fillStyle=Math.random()<.5?'#f6c86a':'#8ab4ff';g.globalAlpha=.4+Math.random()*.6;g.fillRect(x,y,4,4)}});
+const bm=new THREE.MeshBasicMaterial({map:wt});
+for(let i=0;i<150;i++){const a=Math.random()*Math.PI*2,r=38+Math.random()*50,h=14+Math.random()*50,b=new THREE.Mesh(new THREE.BoxGeometry(4+Math.random()*5,h,4+Math.random()*5),bm);b.position.set(Math.sin(a)*r,h/2-3,-Math.cos(a)*r);S.add(b)}
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshBasicMaterial({color:0x0b0714}));fl.rotation.x=-Math.PI/2;fl.position.y=-3;S.add(fl);
+const dk=new THREE.Mesh(new THREE.BoxGeometry(18,.4,8),new THREE.MeshBasicMaterial({color:0x4a2314}));dk.position.set(0,-2.8,-14);S.add(dk);
+[[-9,0xff5fd2],[-8,0x59e0ff],[9,0xffd45a],[8,0x9b7bff],[-10,0x6bff9e],[10,0xff7a7a]].forEach(([x,c],i)=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.9,16,16),new THREE.MeshBasicMaterial({color:c}));b.position.set(x,-1.6+i%3*.5,-12-i%2*2);S.add(b)});
+// stars + string lights
+function pts(arr,cols,size){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));if(cols)g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));const p=new THREE.Points(g,new THREE.PointsMaterial({size,map:glow,vertexColors:!!cols,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));S.add(p);return p}
+{const a=[];for(let i=0;i<500;i++){const t=Math.random()*6.28,r=60+Math.random()*30;a.push(Math.sin(t)*r,10+Math.random()*60,-Math.cos(t)*r)}pts(a,null,.6);
+const l=[],c=[],pal=[[1,.8,.4],[1,.4,.8],[.4,.9,1],[.6,1,.6]];for(let k=0;k<3;k++)for(let i=0;i<=40;i++){const u=i/40,x=-14+u*28,y=8.5+k*1.6-Math.sin(u*Math.PI)*2.4;l.push(x,y,-9-k*2);c.push(...pal[(i+k)%4])}pts(l,c,.55)}
+// big text
+const bc=document.createElement('canvas');bc.width=1024;bc.height=512;const bg=bc.getContext('2d'),bt=new THREE.CanvasTexture(bc);
+const big=new THREE.Mesh(new THREE.PlaneGeometry(18,9),new THREE.MeshBasicMaterial({map:bt,transparent:true,depthWrite:false,fog:false}));big.position.set(0,2.2,-14);S.add(big);
+function setBig(top,main){bg.clearRect(0,0,1024,512);bg.textAlign='center';bg.shadowColor='#f3d28b';bg.shadowBlur=40;bg.fillStyle='#f3d28b';bg.font='600 230px '+F;bg.fillText(main,512,350);if(top){bg.shadowColor='#ff5fd2';bg.fillStyle='#ffc2f0';bg.font='italic 600 66px '+F;bg.fillText(top,512,130)}bt.needsUpdate=true}
+// month cards
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WS=['New year, fresh page. Write something unforgettable.','May your heart stay full and your days stay warm.','Big plans start with one small, brave step.','Laugh louder than your worries this month.','May every effort quietly turn into success.','Mid-year magic: you are closer than you think.','Sunshine, good food and even better company.','Rest well, dream bigger, and never rush.','New goals, new energy, same wonderful you.','Good news is already on its way to you.','Be grateful, be kind, be unstoppable.','Finish strong and celebrate everything you did.'];
+const CO=[['#3a6ea5','#8fd3ff'],['#c2185b','#ff8fb8'],['#2e7d5b','#a8f0c6'],['#ef8a17','#ffd27a'],['#7b4fc9','#d2b8ff'],['#00897b','#8ff0e0'],['#e65100','#ffb27a'],['#3949ab','#a9b6ff'],['#8e3b8e','#f0a8f0'],['#b5651d','#f5c690'],['#37474f','#b0c4cc'],['#b71c1c','#ff9a9a']];
+const cards=[],lans=[];
+function mkCard(i){const t=tex(512,640,(g,w,h)=>{g.fillStyle='#f6efe2';g.fillRect(0,0,w,h);const r=g.createLinearGradient(0,0,w,400);r.addColorStop(0,CO[i][0]);r.addColorStop(1,CO[i][1]);g.fillStyle=r;g.fillRect(28,28,w-56,380);g.textAlign='center';g.fillStyle='rgba(255,255,255,.25)';g.font='600 240px '+F;g.fillText(String(i+1).padStart(2,'0'),w/2,270);g.fillStyle='#fff';g.font='italic 600 80px '+F;g.fillText(MN[i],w/2,335);g.font='600 26px '+F;g.fillText('2027',w/2,380);g.fillStyle='#3b2a20';g.font='italic 500 36px '+F;wrap(g,WS[i],w/2,468,430,44)});
+return new THREE.Mesh(new THREE.PlaneGeometry(2.8,3.5),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide,fog:false}))}
+// lanterns
+const LW=['Good health, always','Endless laughter','Success in all you try','Peace in your heart','Wonderful memories','Dreams coming true','Love all around you'],LC=[['#ffe9a6','#ffb347'],['#ffd1ec','#ff7ac8'],['#c9f5ff','#5ad0ff'],['#d9ffd0','#7ee07e'],['#ffe9a6','#ffb347'],['#e5d4ff','#a07bff'],['#ffd1ec','#ff7ac8']],LX=[-1.5,.9,-.3,1.5,-1.1,.4,1.2];
+function mkLan(i){const t=tex(1024,512,(g,w,h)=>{const r=g.createLinearGradient(0,0,0,h);r.addColorStop(0,LC[i][0]);r.addColorStop(1,LC[i][1]);g.fillStyle=r;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,0,w,26);g.textAlign='center';g.fillStyle='#4a2c10';g.font='italic 600 52px '+F;wrap(g,LW[i],512,210,360,62)});
+const m=new THREE.Mesh(new THREE.CylinderGeometry(.62,.46,1.4,28,1,true),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide,fog:false}));m.rotation.y=Math.PI;
+const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:LC[i][1],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));gl.scale.set(5,5,1);m.add(gl);m.userData.g=gl;return m}
+for(let i=0;i<12;i++){const c=mkCard(i);c.visible=false;S.add(c);cards.push(c)}
+for(let i=0;i<7;i++){const l=mkLan(i);l.visible=false;S.add(l);lans.push(l)}
+// fireworks
+const N=1200,pp=new Float32Array(N*3),pv=new Float32Array(N*3),pl=new Float32Array(N),pc=new Float32Array(N*3),pb=new Float32Array(N*3);
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));pg.setAttribute('color',new THREE.BufferAttribute(pc,3));
+const FW=new THREE.Points(pg,new THREE.PointsMaterial({size:.55,map:glow,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));FW.frustumCulled=false;S.add(FW);let pi=0;
+function burst(){const cx=(Math.random()-.5)*22,cy=3+Math.random()*8,cz=-12-Math.random()*8,c=new THREE.Color().setHSL(Math.random(),1,.65);for(let k=0;k<70;k++){const i=pi++%N,a=Math.random()*6.28,b=Math.acos(2*Math.random()-1),s=3+Math.random()*3;pp.set([cx,cy,cz],i*3);pv.set([s*Math.sin(b)*Math.cos(a),s*Math.sin(b)*Math.sin(a),s*Math.cos(b)],i*3);pb.set([c.r,c.g,c.b],i*3);pl[i]=1}}
+// timeline
+const MS=12.5,CS=3,LS=MS+12*CS+.6,LE=LS+19;let T0=0,ph=-1,run=false,lastN=-1,ty=0;
+const HD=[['The countdown','Counting down to <i>2027</i>','with a little light for your name'],['The months','Twelve <i>months</i>, twelve wishes','January to December, one for each'],['The wishes','Little <i>wishes</i> for your year','written on floating glass lanterns'],['The letter','A <i>letter</i>, sealed at midnight','a few words just for you']];
+function setPh(p){ph=p;const h=HD[p];$('e1').textContent=h[0];$('h1').innerHTML=h[1];$('s1').textContent=h[2];if(p==3)letter()}
+function letter(){$('lt').classList.add('show');const s=FROM?FROM:'someone who cares';const t='Dear '+NAME+',\n\nAnother year is ending, and I am so glad you were part of mine. Thank you for the laughs, the support and all the small moments that made it better.\n\nI hope 2027 brings you good health, big wins and people who make you smile. Whatever comes, you have got this, and I will always be cheering for you.\n\nHappy New Year!\n— '+s;let i=0;ty=setInterval(()=>{$('tx').textContent=t.slice(0,++i);if(i>=t.length){clearInterval(ty);$('ch').textContent='Cheers to 2027, '+NAME+'!';$('fin').classList.add('show');for(let k=0;k<5;k++)setTimeout(burst,k*250)}},32)}
+function reset(){clearInterval(ty);$('lt').classList.remove('show');$('fin').classList.remove('show');$('tx').textContent='';ph=-1;lastN=-1;T0=performance.now()/1000;cards.concat(lans).forEach(m=>m.visible=false)}
+$('go').onclick=()=>{NAME=$('nm').value.trim()||'Friend';FROM=$('fr').value.trim();$('ov').style.opacity=0;setTimeout(()=>$('ov').style.display='none',800);run=true;reset()};
+$('rp').onclick=reset;
+const eo=x=>1-Math.pow(1-x,3);let prev=performance.now()/1000;
+function loop(now){requestAnimationFrame(loop);const t=now/1000,dt=Math.min(.05,t-prev);prev=t;
+C.position.set(Math.sin(t*.25)*1.3,.6+Math.sin(t*.4)*.2,8);C.lookAt(0,1.2,-14);
+if(!run){if(lastN!==-2){lastN=-2;setBig('2026 is almost over','10')}}
+else{const T=t-T0,p=T<MS?0:T<LS?1:T<LE?2:3;if(p!==ph)setPh(p);
+if(T<10){const n=10-Math.floor(T);if(n!==lastN){lastN=n;setBig('2026 is almost over',String(n))}}
+else if(lastN!==0){lastN=0;setBig('Happy New Year, '+NAME,'2027');for(let k=0;k<6;k++)setTimeout(burst,k*220)}
+if(T>10&&Math.random()<dt*(p==3?2.2:1.1))burst();
+const lx=P_?0:1.8;
+cards.forEach((m,i)=>{const u=(T-MS-i*CS)/3.6;m.visible=u>0&&u<1;if(!m.visible)return;let y;if(u<.3)y=-6+eo(u/.3)*6.6;else if(u<.72)y=.6+Math.sin(T*2+i)*.08;else y=.6+Math.pow((u-.72)/.28,2)*9;
+m.position.set((i%2?-1:1)*lx,y,3);m.rotation.set(0,Math.sin(T*1.5+i)*.25,(i%2?.1:-.1)+Math.sin(T+i)*.04);m.scale.setScalar(.7+.3*eo(Math.min(1,u/.3)));m.material.opacity=u>.9?(1-u)*10:1});
+lans.forEach((m,i)=>{const v=(T-LS-i*1.2)/13;m.visible=v>0&&v<1;if(!m.visible)return;m.position.set(LX[i]*(P_?1:2.4)+Math.sin(T*.8+i)*.6,-5+v*17,1+i%3*.6);m.rotation.z=Math.sin(T+i)*.08;m.rotation.y=Math.PI+Math.sin(T*.6+i)*.3;m.material.opacity=v>.85?(1-v)/.15:1;m.userData.g.material.opacity=m.material.opacity*(.8+.2*Math.sin(T*5+i))}) }
+for(let i=0;i<N;i++){const k=i*3;if(pl[i]>0){pl[i]-=dt*.55;pv[k+1]-=dt*2.2;for(let j=0;j<3;j++){pv[k+j]*=.985;pp[k+j]+=pv[k+j]*dt;pc[k+j]=pb[k+j]*Math.max(pl[i],0)}}else pc[k]=pc[k+1]=pc[k+2]=0}
+pg.attributes.position.needsUpdate=pg.attributes.color.needsUpdate=true;R.render(S,C)}
+requestAnimationFrame(loop);
+</script></body></html>
